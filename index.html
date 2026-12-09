@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ferolux - Tableau de bord SAV (démonstration)</title>
+<style>
+:root{--nuit:#142b45;--or:#f28c28;--fond:#eef1f5;--texte:#1b2733;--bord:#d9e0e8;--piste:#e6ebf1;--alerte:#d6452b;--ok:#2e8b57;--gris:#9fb0c3;--doux:#5d6b7a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif;background:var(--fond);color:var(--texte);font-size:14px}
+button{font-family:inherit;cursor:pointer}
+.cache{display:none!important}
+/* connexion */
+#connexion{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.boite{background:#fff;border:1px solid var(--bord);border-top:4px solid var(--or);padding:28px 30px;width:100%;max-width:400px;text-align:center}
+.boite img{width:72px;height:72px}
+.boite h1{color:var(--nuit);font-size:24px;letter-spacing:1px;margin-top:6px}
+.boite p.sous{margin:4px 0 16px}
+.boite label{display:block;text-align:left;margin:10px 0 4px;font-size:13px}
+.boite input{width:100%;padding:9px 10px;border:1px solid var(--bord);font:inherit}
+.btn-plein{background:var(--nuit);color:#fff;border:1px solid var(--nuit);padding:9px 18px;font-weight:700;margin-top:16px;width:100%}
+.btn-plein:hover{background:var(--or);color:var(--nuit);border-color:var(--or)}
+.erreur{color:var(--alerte);margin-top:10px;min-height:18px;font-size:13px}
+.aide{margin-top:14px;background:#fff4e5;border:1px solid var(--or);color:#8a4b00;padding:8px 10px;font-size:12px;text-align:left}
+/* application */
+.bandeau{background:var(--nuit);color:#fff;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 24px}
+.bandeau img{width:46px;height:46px}
+.bandeau .nom b{display:block;font-size:22px;letter-spacing:1px}
+.bandeau .nom small{color:#b8c4d3;font-size:12px}
+.bandeau .actions{margin-left:auto;display:flex;gap:8px;position:relative;flex-wrap:wrap}
+.bt{background:var(--nuit);color:#fff;border:1px solid #7f8fa3;padding:7px 14px;font-weight:700;font-size:13px}
+.bt:hover{background:var(--or);color:var(--nuit);border-color:var(--or)}
+.bt.vue{background:var(--or);color:var(--nuit);border-color:var(--or)}
+.menu{position:absolute;top:100%;left:0;margin-top:4px;background:#fff;border:1px solid #b8c2cd;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:10;min-width:130px}
+.menu button{display:block;width:100%;text-align:left;background:#fff;border:0;padding:8px 14px;font-weight:700;color:var(--nuit);font-size:13px}
+.menu button:hover,.menu button.cur{background:#fde6c9}
+main{padding:18px 24px 30px;max-width:1400px;margin:0 auto}
+h2.titre{font-size:24px}
+.sousTitre{font-size:12px;margin:3px 0 10px}
+.demo{background:#fff4e5;border:1px solid var(--or);color:#8a4b00;font-weight:600;font-size:12px;padding:7px 12px;margin-bottom:12px}
+.cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px}
+.carte{background:#fff;border:1px solid var(--bord);border-top:4px solid var(--or);padding:10px 16px 12px}
+.carte small{color:var(--doux);font-size:12px;display:block;margin-bottom:4px}
+.carte b{font-size:22px}
+.carte.rouge b{color:var(--alerte)}
+.panneau{background:#fff;border:1px solid var(--bord);padding:12px 16px;margin-bottom:14px}
+.panneau h3{font-size:15px;margin-bottom:8px}
+.deux{display:grid;grid-template-columns:5fr 4fr;gap:14px}
+@media(max-width:900px){.deux{grid-template-columns:1fr}}
+.barre{display:grid;grid-template-columns:minmax(120px,215px) 1fr 36px;align-items:center;gap:8px;margin:7px 0;font-size:12px}
+.piste{background:var(--piste);height:12px;border-radius:6px;overflow:hidden}
+.piste i{display:block;height:100%;border-radius:6px;background:var(--nuit)}
+.piste.or i{background:var(--or)}
+.barre b{text-align:right}
+.tableau{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12px;min-width:760px}
+th{background:var(--nuit);color:#fff;text-align:left;padding:8px;cursor:pointer;user-select:none;white-space:nowrap}
+th:hover{background:var(--or);color:var(--nuit)}
+td{padding:7px 8px;border-bottom:1px solid var(--bord)}
+.pastille{display:inline-block;color:#fff;font-weight:700;font-size:11px;padding:1px 9px}
+.pied{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:#7a8794}
+.pied .bt{margin-left:auto}
+.minis{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-bottom:14px}
+.mini{background:#fff;border:1px solid var(--bord);border-top:4px solid var(--or);padding:10px 14px}
+.mini .haut{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.mini small{color:var(--doux);font-size:12px}
+.chip{color:#fff;font-weight:700;font-size:12px;padding:1px 8px}
+.legende{font-size:12px;margin-bottom:10px;display:flex;gap:16px;flex-wrap:wrap}
+.legende span.sq::before{content:"■ "}
+.comp{display:grid;grid-template-columns:minmax(120px,215px) 1fr 80px;gap:8px;align-items:center;margin:9px 0;font-size:12px}
+.comp .p{height:8px;border-radius:4px;margin:2px 0}
+.comp b{text-align:right;color:var(--doux)}
+</style>
+</head>
+<body>
+
+<section id="connexion">
+  <form class="boite" id="formConnexion" autocomplete="off">
+    <img src="data:image/png;base64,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" alt="Logo Ferolux">
+    <h1>FEROLUX</h1>
+    <p class="sous">Tableau de bord SAV<br><strong>Démonstration</strong></p>
+    <label for="identifiant">Identifiant</label>
+    <input id="identifiant" type="text" autocomplete="off">
+    <label for="motdepasse">Mot de passe</label>
+    <input id="motdepasse" type="password" autocomplete="off">
+    <button class="btn-plein" type="submit">Se connecter</button>
+    <div class="erreur" id="erreur" role="alert"></div>
+    <div class="aide">Page de démonstration. Identifiant : <b>demo</b> &nbsp;·&nbsp; mot de passe : <b>demo</b>.<br>Toutes les données sont fictives. Aucune vraie donnée client n'est utilisée.</div>
+  </form>
+</section>
+
+<section id="appli" class="cache">
+  <header class="bandeau">
+    <img src="data:image/png;base64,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" alt="">
+    <div class="nom"><b>FEROLUX</b><small>Tableau de bord SAV · démonstration</small></div>
+    <div class="actions">
+      <button class="bt vue" id="boutonVue" aria-haspopup="true"></button>
+      <div class="menu cache" id="menuVue"></div>
+      <button class="bt" id="boutonActualiser">Actualiser</button>
+      <button class="bt" id="boutonSortie">Se déconnecter</button>
+    </div>
+  </header>
+  <main id="contenu"></main>
+</section>
+
+<script>
+"use strict";
+/* ---------- Données FICTIVES : 30 dossiers DEMO-001 à DEMO-030, sans nom de client ---------- */
+var CHAMPS=["ref","h","cat","grav","urg","flux","dec","brouillon","hprem","hres","te","ts","inconnu"];
+var LIGNES=[["DEMO-001",6,"Retard de livraison","Moderee","U3","en_validation",null,"en_attente",null,null,3600,117,false],["DEMO-002",10,"Erreur de preparation","Mineure","U1","en_validation",null,"en_attente",null,null,3900,124,false],["DEMO-003",14,"Defaut qualite","Majeure","U4","en_validation",null,"en_attente",null,null,3400,131,false],["DEMO-004",20,"Retard de livraison","Majeure","U4","en_validation",null,"en_attente",null,null,3100,138,false],["DEMO-005",27,"Produit non conforme","Moderee","U2","en_validation",null,"en_attente",null,null,3700,145,false],["DEMO-006",33,"Erreur de preparation","Moderee","U3","en_validation",null,"en_attente",null,null,3500,152,false],["DEMO-007",40,"Litige transport","Majeure","U4","en_validation",null,"en_attente",null,null,3300,159,false],["DEMO-008",52,"Erreur de facturation","Mineure","U1","en_validation",null,"en_attente",null,null,3800,166,false],["DEMO-009",60,"Retard de livraison","Mineure","U2","en_validation",null,"en_attente",null,null,3600,113,false],["DEMO-010",75,"Defaut qualite","Moderee","U3","en_validation",null,"en_attente",null,null,3450,120,false],["DEMO-011",90,"Erreur de preparation","Majeure","U4","en_validation",null,"en_attente",null,null,3250,127,false],["DEMO-012",105,"Demande de garantie / SAV technique","Moderee","U2","en_validation",null,"en_attente",null,null,3950,134,false],["DEMO-013",120,"Retard de livraison","Moderee","U3","en_validation",null,"en_attente",null,null,3050,141,false],["DEMO-014",140,"Reclamation commerciale","Mineure","U1","en_validation",null,"en_attente",null,null,3350,148,false],["DEMO-015",160,"Produit non conforme","Mineure","U1","en_validation",null,"en_attente",null,null,3750,155,false],["DEMO-016",185,"Defaut qualite","Majeure","U3","en_validation",null,"en_attente",null,null,3550,162,false],["DEMO-017",210,"Litige transport","Moderee","U2","en_validation",null,"en_attente",null,null,3650,169,false],["DEMO-018",235,"Erreur de preparation","Mineure","U2","en_validation",null,"en_attente",null,null,3850,116,false],["DEMO-019",260,"Retard de livraison","Majeure","U4","en_validation",null,"en_attente",null,null,3150,123,false],["DEMO-020",290,"Demande d'information","Mineure","U1","en_validation",null,"en_attente",null,null,3200,130,false],["DEMO-021",320,"Defaut qualite","Moderee","U3","en_validation",null,"en_attente",null,null,3600,137,false],["DEMO-022",350,"Erreur de facturation","Moderee","U2","escalade_humaine",null,"en_attente",null,null,3900,144,true],["DEMO-023",380,"Demande d'information","Mineure","U1","escalade_humaine",null,"en_attente",null,null,3400,151,true],["DEMO-024",410,"Retard de livraison","Moderee","U3","valide","validee","validee",1.5,6.0,3100,158,false],["DEMO-025",450,"Erreur de preparation","Mineure","U2","valide","validee","validee",2.5,12.0,3700,165,false],["DEMO-026",490,"Defaut qualite","Moderee","U3","valide","modifiee","validee",3.0,9.5,3500,112,false],["DEMO-027",530,"Litige transport","Majeure","U4","valide","validee","validee",0.8,5.0,3300,119,false],["DEMO-028",580,"Produit non conforme","Moderee","U2","valide","modifiee","validee",5.5,20.0,3800,126,false],["DEMO-029",630,"Demande de garantie / SAV technique","Mineure","U1","valide","validee","validee",8.0,30.0,3600,133,false],["DEMO-030",690,"Reclamation commerciale","Moderee","U2","ecarte","rejetee","rejetee",null,4.0,3450,140,false]];
+var DOSSIERS=LIGNES.map(function(l){var o={};CHAMPS.forEach(function(c,i){o[c]=l[i]});
+  o.ouvert=["valide","envoye","ecarte","clos"].indexOf(o.flux)<0;
+  o.urgent=(o.urg==="U3"||o.urg==="U4");return o;});
+
+var VERSION="2.0.2 (page web de démonstration)";
+var VUES=["DEV","DIR","ADV","GRAPH"];
+var etat={vue:null,origine:null,visibles:10,tri:null,decroissant:false};
+
+/* ---------- Outils ---------- */
+function $(id){return document.getElementById(id)}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function nombre(v,d){d=d||0;var s=Number(v).toFixed(d);var p=s.split(".");p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g," ");return p.join(",")}
+function repartition(lignes,cle){var c={};lignes.forEach(function(l){var n=l[cle]||"Non classé";c[n]=(c[n]||0)+1});
+  return Object.keys(c).map(function(n){return [n,c[n]]}).sort(function(a,b){return b[1]-a[1]||(a[0]<b[0]?-1:1)})}
+
+/* ---------- Calculs (mêmes règles que l'application Windows) ---------- */
+function indicateurs(){
+  var d=DOSSIERS.filter(function(x){return x.hprem!==null});
+  var dec=DOSSIERS.filter(function(x){return x.dec});
+  var mod=DOSSIERS.filter(function(x){return x.dec==="modifiee"});
+  return {total:DOSSIERS.length,ouverts:DOSSIERS.filter(function(x){return x.ouvert}).length,
+    urgents:DOSSIERS.filter(function(x){return x.ouvert&&x.urgent}).length,
+    inconnus:DOSSIERS.filter(function(x){return x.inconnu}).length,
+    delai:d.length?d.reduce(function(s,x){return s+x.hprem},0)/d.length:null,
+    jte:DOSSIERS.reduce(function(s,x){return s+x.te},0),jts:DOSSIERS.reduce(function(s,x){return s+x.ts},0),
+    decisions:dec.length,modifiees:mod.length,taux:dec.length?mod.length/dec.length:null,
+    aValider:DOSSIERS.filter(function(x){return x.ouvert&&x.brouillon==="en_attente"}).length,
+    parCat:repartition(DOSSIERS,"cat"),parGrav:repartition(DOSSIERS,"grav")};
+}
+function ageTexte(h){return h<48?Math.round(h)+" h":Math.round(h/24)+" j"}
+function statutTexte(x){var t=x.flux==="escalade_humaine"?"À traiter par un humain":(x.brouillon==="en_attente"?"Brouillon à valider":"À traiter");
+  return x.inconnu?t+"  ·  client inconnu":t}
+function listeATraiter(){
+  return DOSSIERS.filter(function(x){return x.ouvert}).sort(function(a,b){
+    if(a.urgent!==b.urgent)return a.urgent?-1:1; if(a.h!==b.h)return b.h-a.h; return a.ref<b.ref?-1:1}).map(function(x){
+    return [x.ref,x.cat,x.grav,x.urgent?"Urgent":"Normal",ageTexte(x.h),statutTexte(x),x.h]});
+}
+var ORDRE_GRAV={"majeure":3,"moderee":2,"mineure":1};
+function cleTri(c,l){if(c===2)return ORDRE_GRAV[String(l[2]).toLowerCase().replace("é","e")]||0;
+  if(c===3)return l[3]==="Urgent"?1:0; if(c===4)return l[6]; return String(l[c]).toLowerCase()}
+function trier(lignes,c,dec){if(c===null)return lignes.slice();
+  var idx=lignes.map(function(l,i){return [l,i]});
+  idx.sort(function(a,b){var x=cleTri(c,a[0]),y=cleTri(c,b[0]);var r=x<y?-1:(x>y?1:0);if(dec)r=-r;return r||a[1]-b[1]});
+  return idx.map(function(p){return p[0]})}
+
+/* Page GRAPH : AUJOURD'HUI vient des données de la page ; SEMAINE DERNIÈRE = chiffres d'EXEMPLE figés */
+var EX_DIR={total:24,ouverts:19,urgents:8,delai:5.1,jetons:82,modifies:14,courbe:[5,7,8]};
+var EX_ADV={urgents:8,aValider:17,ouverts:19,inconnus:3};
+function variation(a,b){return(b===null||a===null||!a)?null:(b-a)/a*100}
+function texteVar(v){if(v===null)return"";if(Math.round(v)===0)return"= 0 %";return(v>0?"▲ ":"▼ ")+Math.abs(Math.round(v))+" %"}
+function jugement(v,sens){if(v===null||sens===null||Math.round(v)===0)return"neutre";var hausse=v>0;return((hausse&&sens==="hausse")||(!hausse&&sens==="baisse"))?"bon":"mauvais"}
+function mini(titre,a,b,sens,dec){var v=variation(a,b);return{titre:titre,a:a,b:b,dec:dec||0,txt:texteVar(v),j:jugement(v,sens)}}
+
+/* ---------- Dessin ---------- */
+function carte(t,v,rouge){return '<div class="carte'+(rouge?' rouge':'')+'"><small>'+esc(t)+'</small><b>'+esc(v)+'</b></div>'}
+function barres(titre,donnees,or){var m=Math.max.apply(null,donnees.map(function(d){return d[1]}).concat([1]));
+  return '<div class="panneau"><h3>'+esc(titre)+'</h3>'+donnees.map(function(d){
+    return '<div class="barre"><span>'+esc(d[0])+'</span><div class="piste'+(or?' or':'')+'"><i style="width:'+(d[1]/m*100)+'%"></i></div><b>'+d[1]+'</b></div>'}).join("")+'</div>'}
+function pastille(t,c){return '<span class="pastille" style="background:'+c+'">'+esc(t)+'</span>'}
+var COUL_GRAV={"majeure":"#d6452b","moderee":"#f28c28","mineure":"#5b6876"};
+
+function vueChiffres(vue){
+  var i=indicateurs();var delai=i.delai===null?"—":nombre(i.delai,1)+" h";
+  var taux=i.taux===null?"—":Math.round(i.taux*100)+" %";
+  var cartes=[carte("Dossiers au total",i.total),carte("Dossiers ouverts",i.ouverts),carte("Urgents ouverts",i.urgents,true),
+    carte("Clients inconnus",i.inconnus),carte("Délai moyen 1re réponse",delai),
+    carte("Jetons entrée / sortie",nombre(i.jte)+" / "+nombre(i.jts)),
+    carte("Brouillons modifiés",taux+"  ("+i.modifiees+" sur "+i.decisions+")")];
+  if(vue==="DIR"){var t=i.total-i.ouverts;cartes.push(carte("Dossiers terminés",Math.round(t/i.total*100)+" %  ("+t+" sur "+i.total+")"))}
+  return '<div class="cartes">'+cartes.join("")+'</div><div class="deux">'+barres("Dossiers par catégorie",i.parCat,false)+barres("Dossiers par gravité",i.parGrav,true)+'</div>';
+}
+function vueAdv(){
+  var i=indicateurs();var liste=listeATraiter();
+  var cartes=[carte("Urgents ouverts",i.urgents,true),carte("Brouillons à valider",i.aValider),carte("Dossiers ouverts",i.ouverts),carte("Clients inconnus",i.inconnus)];
+  var cols=["Dossier","Catégorie","Gravité","Urgence","Ouvert depuis","Statut"];
+  var ordre=trier(liste,etat.tri,etat.decroissant);var n=Math.min(etat.visibles,ordre.length);
+  var th=cols.map(function(c,k){var f=(etat.tri===k)?(etat.decroissant?"  ▼":"  ▲"):"";return '<th data-col="'+k+'">'+esc(c+f)+'</th>'}).join("");
+  var tr=ordre.slice(0,n).map(function(l){
+    var g=COUL_GRAV[String(l[2]).toLowerCase().replace("é","e")]||"#7a8794";
+    return '<tr><td>'+esc(l[0])+'</td><td>'+esc(l[1])+'</td><td>'+pastille(l[2],g)+'</td><td>'+pastille(l[3],l[3]==="Urgent"?"#d6452b":"#5b6876")+'</td><td>'+esc(l[4])+'</td><td>'+esc(l[5])+'</td></tr>'}).join("");
+  var boutons="";
+  if(n>10)boutons+='<button class="bt" data-action="reduire" style="margin-left:auto">Réduire à 10</button>';
+  if(n<ordre.length)boutons+='<button class="bt" data-action="plus"'+(n>10?'':' style="margin-left:auto"')+'>Afficher 20 de plus</button>';
+  return '<div class="cartes">'+cartes.join("")+'</div><div class="panneau"><h3>Dossiers à traiter (les plus urgents d\'abord)</h3><div class="tableau"><table><thead><tr>'+th+'</tr></thead><tbody>'+tr+'</tbody></table></div>'+
+    '<div class="pied"><span>'+n+' dossiers affichés sur '+ordre.length+'.  Clique sur un titre de colonne pour trier.  Pas de nom de client ni de message dans cette vue.</span>'+boutons+'</div></div>'+
+    barres("Dossiers par catégorie",i.parCat.slice(0,6),false);
+}
+function miniHtml(m){
+  var coul={bon:"#2e8b57",mauvais:"#d6452b",neutre:"#7a8794"}[m.j];
+  var vals=[m.a,m.b].filter(function(v){return v!==null});var max=Math.max.apply(null,vals.concat([0]))||1;
+  function bar(x,v,c,nom){var t=v===null?"—":nombre(v,m.dec);var h=v===null?0:Math.max(3,58*v/max);
+    return (v===null?'':'<rect x="'+x+'" y="'+(88-h)+'" width="40" height="'+h+'" fill="'+c+'"/>')+
+    '<text x="'+(x+20)+'" y="'+(88-h-6)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#1b2733">'+t+'</text>'+
+    '<text x="'+(x+20)+'" y="104" text-anchor="middle" font-size="10" fill="#7a8794">'+nom+'</text>'}
+  return '<div class="mini"><div class="haut"><small>'+esc(m.titre)+'</small>'+(m.txt?'<span class="chip" style="background:'+coul+'">'+m.txt+'</span>':'')+'</div>'+
+    '<svg viewBox="0 0 170 110" width="100%" height="110" role="img">'+bar(28,m.a,"#9fb0c3","sem. dernière")+bar(102,m.b,"#f28c28","aujourd\'hui")+'</svg></div>';
+}
+function courbe(titre,pts){
+  var vals=pts.map(function(p){return p[1]});var bas=Math.min.apply(null,vals),haut=Math.max.apply(null,vals),ec=(haut-bas)||1;
+  var W=800,coords=pts.map(function(p,i){return [60+i*(W-120)/(pts.length-1),95-65*(p[1]-bas)/ec]});
+  var ligne=coords.map(function(c){return c[0]+","+c[1]}).join(" ");
+  var pts2=coords.map(function(c,i){return '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="5" fill="#f28c28"/><text x="'+c[0]+'" y="'+(c[1]-12)+'" text-anchor="middle" font-size="12" font-weight="700">'+pts[i][1]+'</text><text x="'+c[0]+'" y="122" text-anchor="middle" font-size="11" fill="#7a8794">'+pts[i][0]+'</text>'}).join("");
+  return '<div class="panneau"><h3>'+esc(titre)+'</h3><svg viewBox="0 0 '+W+' 130" width="100%" height="130"><polyline fill="none" stroke="#f28c28" stroke-width="3" points="'+ligne+'"/>'+pts2+'</svg></div>';
+}
+var EX_CAT_RATIO=0.8;
+function vueGraph(){
+  var i=indicateurs();var adv=(etat.origine==="ADV");var minis,suite;
+  if(adv){
+    minis=[mini("Urgents ouverts",EX_ADV.urgents,i.urgents,"baisse"),mini("Brouillons à valider",EX_ADV.aValider,i.aValider,"baisse"),
+      mini("Dossiers ouverts",EX_ADV.ouverts,i.ouverts,"baisse"),mini("Clients inconnus",EX_ADV.inconnus,i.inconnus,"baisse")];
+    var m=1,cats=i.parCat.slice(0,5).map(function(c){var a=Math.round(c[1]*EX_CAT_RATIO);m=Math.max(m,a,c[1]);return [c[0],a,c[1]]});
+    suite='<div class="panneau"><h3>Dossiers par catégorie : semaine dernière → aujourd\'hui</h3>'+cats.map(function(c){
+      return '<div class="comp"><span>'+esc(c[0])+'</span><div><div class="p" style="width:'+(c[1]/m*100)+'%;background:#9fb0c3"></div><div class="p" style="width:'+(c[2]/m*100)+'%;background:#f28c28"></div></div><b>'+c[1]+' → '+c[2]+'</b></div>'}).join("")+'</div>';
+  }else{
+    minis=[mini("Dossiers au total",EX_DIR.total,i.total,null),mini("Dossiers ouverts",EX_DIR.ouverts,i.ouverts,"baisse"),
+      mini("Urgents ouverts",EX_DIR.urgents,i.urgents,"baisse"),mini("Délai moyen 1re réponse (h)",EX_DIR.delai,i.delai,"baisse",1),
+      mini("Jetons IA entrée (milliers)",EX_DIR.jetons,i.jte/1000,null),mini("Brouillons modifiés (%)",EX_DIR.modifies,i.taux===null?null:i.taux*100,"baisse")];
+    suite=courbe("Urgents ouverts sur 4 semaines",[["S-3",EX_DIR.courbe[0]],["S-2",EX_DIR.courbe[1]],["S-1",EX_DIR.courbe[2]],["Auj.",i.urgents]]);
+  }
+  return '<div class="demo" style="background:#fff4e5">DONNÉES D\'EXEMPLE : les chiffres de la semaine dernière sont inventés. Seuls ceux d\'aujourd\'hui viennent des 30 dossiers fictifs de cette page.</div>'+
+    '<div class="legende"><span class="sq" style="color:#9fb0c3">Semaine dernière</span><span class="sq" style="color:#f28c28">Aujourd\'hui</span><span>Pastille verte = bon signe, rouge = à surveiller</span></div>'+
+    '<div class="minis">'+minis.map(miniHtml).join("")+'</div>'+suite;
+}
+
+/* ---------- Écran ---------- */
+var TITRES={DEV:"Chiffres du SAV : vue développeur",DIR:"Pilotage du SAV",ADV:"À traiter aujourd'hui"};
+function afficher(vue){
+  if(VUES.indexOf(vue)<0)vue="DIR";
+  etat.vue=vue;if(vue!=="GRAPH")etat.origine=vue;
+  if(vue==="ADV"&&etat.preced!=="ADV"){etat.visibles=10;etat.tri=null;etat.decroissant=false}
+  etat.preced=vue;
+  var titre=vue==="GRAPH"?(etat.origine==="ADV"?"Évolution : vue ADV":"Évolution : vue direction"):TITRES[vue];
+  $("boutonVue").textContent="Vue : "+vue+"  ▾";
+  $("menuVue").innerHTML=VUES.map(function(v){return '<button data-vue="'+v+'"'+(v===vue?' class="cur"':'')+'>'+v+'</button>'}).join("");
+  var corps=(vue==="ADV")?vueAdv():(vue==="GRAPH")?vueGraph():vueChiffres(vue);
+  $("contenu").innerHTML='<h2 class="titre">'+esc(titre)+'</h2><div class="sousTitre">Grade : Démonstration &nbsp;|&nbsp; Version '+esc(VERSION)+'</div>'+
+    '<div class="demo">DÉMONSTRATION : toutes les données de cette page sont fictives (30 dossiers DEMO-001 à DEMO-030).</div>'+corps;
+}
+
+/* ---------- Événements ---------- */
+$("formConnexion").addEventListener("submit",function(e){
+  e.preventDefault();
+  if($("identifiant").value.trim().toLowerCase()==="demo"&&$("motdepasse").value==="demo"){
+    $("motdepasse").value="";$("erreur").textContent="";
+    $("connexion").classList.add("cache");$("appli").classList.remove("cache");
+    etat.origine=null;etat.preced=null;afficher("DIR");
+  }else{$("motdepasse").value="";$("erreur").textContent="Identifiant ou mot de passe incorrect."}
+});
+$("boutonVue").addEventListener("click",function(e){e.stopPropagation();$("menuVue").classList.toggle("cache")});
+document.addEventListener("click",function(){$("menuVue").classList.add("cache")});
+$("menuVue").addEventListener("click",function(e){var v=e.target.getAttribute("data-vue");if(v){$("menuVue").classList.add("cache");afficher(v)}});
+$("boutonActualiser").addEventListener("click",function(){afficher(etat.vue)});
+$("boutonSortie").addEventListener("click",function(){
+  $("appli").classList.add("cache");$("connexion").classList.remove("cache");$("identifiant").value="";$("erreur").textContent="";etat.vue=null});
+$("contenu").addEventListener("click",function(e){
+  var th=e.target.closest("th");
+  if(th){var c=Number(th.getAttribute("data-col"));
+    if(etat.tri!==c){etat.tri=c;etat.decroissant=false}else if(!etat.decroissant){etat.decroissant=true}else{etat.tri=null;etat.decroissant=false}
+    afficher("ADV");return}
+  var a=e.target.getAttribute("data-action");
+  if(a==="plus"){etat.visibles+=20;afficher("ADV")}
+  if(a==="reduire"){etat.visibles=10;afficher("ADV")}
+});
+</script>
+</body>
+</html>
