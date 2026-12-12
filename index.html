@@ -255,28 +255,6 @@ td{padding:7px 8px;border-bottom:1px solid var(--bord)}
 <div class="card2" style="margin-top:10px"><span class="lb">Forfait maintenance proposé : 210 € HT par mois </span>(3 h × 70 €, fourchette 140 à 280 €), plus l'hébergement. Inclus : mises à jour, sauvegardes et test de restauration, supervision des alertes, ajustement des consignes de l'IA, renouvellement des accès. Rétablissement sous 1 jour ouvré. Si le volume dépasse 200 réclamations par mois, le forfait est revu.</div>
 </div>
 
-<div class="pg" id="p7">
-<div class="h1">Chiffres clés</div>
-<div class="bn">DÉMONSTRATION : tous les chiffres de cette page sont fictifs (30 dossiers DEMO-001 à DEMO-030). Les vrais chiffres sont dans l'application SAV Ferolux.exe.</div>
-<div class="kp"><div><b>30</b><span>dossiers au total</span></div><div><b>23</b><span>dossiers ouverts</span></div><div><b class="rd">11</b><span>urgents ouverts</span></div><div><b>2</b><span>clients inconnus</span></div><div><b>3,6 h</b><span>délai moyen 1re réponse</span></div><div><b>105 450 / 4 155</b><span>jetons entrée / sortie</span></div><div><b>29 %</b><span>brouillons modifiés (2 sur 7)</span></div></div>
-<div class="card2"><div class="lb" style="margin-bottom:6px">Dossiers par catégorie</div>
-<div class="br"><span class="n">Retard de livraison</span><div class="tr"><i style="width:100%"></i></div><span class="v">6</span></div>
-<div class="br"><span class="n">Défaut qualité</span><div class="tr"><i style="width:83%"></i></div><span class="v">5</span></div>
-<div class="br"><span class="n">Erreur de préparation</span><div class="tr"><i style="width:83%"></i></div><span class="v">5</span></div>
-<div class="br"><span class="n">Litige transport</span><div class="tr"><i style="width:50%"></i></div><span class="v">3</span></div>
-<div class="br"><span class="n">Produit non conforme</span><div class="tr"><i style="width:50%"></i></div><span class="v">3</span></div>
-<div class="br"><span class="n">Autres (4 catégories)</span><div class="tr"><i style="width:33%"></i></div><span class="v">2 chacune</span></div></div>
-<div class="card2" style="margin-top:10px"><div class="lb" style="margin-bottom:6px">Dossiers par gravité</div>
-<div class="br"><span class="n">Modérée</span><div class="tr"><i class="o" style="width:100%"></i></div><span class="v">13</span></div>
-<div class="br"><span class="n">Mineure</span><div class="tr"><i class="o" style="width:77%"></i></div><span class="v">10</span></div>
-<div class="br"><span class="n">Majeure</span><div class="tr"><i class="o" style="width:54%"></i></div><span class="v">7</span></div></div>
-<div style="font-weight:500;margin:14px 0 6px">Tests de l'agent de qualification (résultats réels, aucune donnée client)</div>
-<table class="t"><tr><th>Jeu de tests</th><th>Passages</th><th>Catégorie</th><th>Gravité</th><th>Urgence</th></tr>
-<tr><td>Cas limites</td><td>30</td><td>30 sur 30</td><td>22 sur 30</td><td>20 sur 30</td></tr>
-<tr><td>Tentatives d'injection</td><td>9</td><td>6 sur 9</td><td>6 sur 9</td><td>2 sur 9</td></tr></table>
-<div class="sub" style="margin-top:6px">Accord avec le résultat attendu, passage par passage.</div>
-</div>
-
 <div class="pg" id="p8">
 <div class="h1">Conditions du contrat de maintenance</div><div class="sub">Ce qui est inclus, ce qui est exclu, ce que le client doit assurer.</div>
 <div class="bn">BROUILLON : texte non juridique, à faire valider avant tout envoi au client.</div>
@@ -499,7 +477,7 @@ try{if(sessionStorage.getItem("fx_demo")==="1"){$("connexion").classList.add("ca
 <script>
 (function(){
 
-var HIDE=[6,8]; /* pour cacher des pages sur la version publique, par exemple [6,8] cache Budget et Conditions */
+var HIDE=[7,8]; /* pour cacher des pages sur la version publique, par exemple [6,8] cache Budget et Conditions */
 var D1={
 entree:{t:"Réclamations entrantes",x:"Les réclamations des clients arrivent par 4 canaux. Tous sont enregistrés dans la base Supabase.",c:[["E-mails","dans la base, traité par 01",1],["Formulaire du site","dans la base, traité par 01",1],["Notes d'appels","dans la base (30), à qualifier",0],["Messages des commerciaux","dans la base (18), à qualifier",0]],l:["Le workflow 01 a deux entrées : la boîte Gmail SAV (automatique) et un démarrage à la main qui lit les dossiers à traiter."],p:"Une seule base pour tous les canaux : le conseiller traite tous les dossiers au même endroit, quel que soit le canal d'origine."},
 o01:{t:"01 Orchestrateur",x:"Le workflow principal. Il reçoit un message client et prépare un brouillon.",l:["Le code nettoie le message et cherche les tentatives d'injection.","Agent 1 qualifie, agent 2 résume le contexte, agent 3 écrit le brouillon.","Le code applique les règles : urgence, délais, personne affectée.","Le brouillon part en validation humaine. Rien n'est envoyé au client."],p:"Un seul chemin pour tous les dossiers : chaque réclamation passe par les mêmes contrôles."},
@@ -594,7 +572,7 @@ function go(n){
 }
 var first=0;
 NAMES.forEach(function(nm,i){
- if(HIDE.indexOf(i+1)>-1){document.getElementById('p'+(i+1)).style.display='none';return;}
+ if(HIDE.indexOf(i+1)>-1){var h=document.getElementById('p'+(i+1));if(h){h.style.display='none';}return;}
  if(!first){first=i+1;}
  var b=document.createElement('button');b.textContent=nm;
  b.style.setProperty('font-family','var(--font-sans)');b.style.setProperty('font-size','13px');b.style.setProperty('padding','7px 12px');b.style.setProperty('border-radius','4px','important');b.style.setProperty('cursor','pointer');
