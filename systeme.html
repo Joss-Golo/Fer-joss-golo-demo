@@ -218,7 +218,7 @@ table.t td{padding:7px 8px;border-bottom:1px solid #e1e6ef;vertical-align:top}
 </div>
 </div>
 <script>
-var HIDE=[]; /* pour cacher des pages sur la version publique, par exemple [6,8] cache Budget et Conditions */
+var HIDE=[6,8]; /* pour cacher des pages sur la version publique, par exemple [6,8] cache Budget et Conditions */
 var D1={
 entree:{t:"Réclamations entrantes",x:"Les réclamations des clients arrivent par 4 canaux. Tous sont enregistrés dans la base Supabase.",c:[["E-mails","dans la base, traité par 01",1],["Formulaire du site","dans la base, traité par 01",1],["Notes d'appels","dans la base (30), à qualifier",0],["Messages des commerciaux","dans la base (18), à qualifier",0]],l:["Le workflow 01 a deux entrées : la boîte Gmail SAV (automatique) et un démarrage à la main qui lit les dossiers à traiter."],p:"Une seule base pour tous les canaux : le conseiller traite tous les dossiers au même endroit, quel que soit le canal d'origine."},
 o01:{t:"01 Orchestrateur",x:"Le workflow principal. Il reçoit un message client et prépare un brouillon.",l:["Le code nettoie le message et cherche les tentatives d'injection.","Agent 1 qualifie, agent 2 résume le contexte, agent 3 écrit le brouillon.","Le code applique les règles : urgence, délais, personne affectée.","Le brouillon part en validation humaine. Rien n'est envoyé au client."],p:"Un seul chemin pour tous les dossiers : chaque réclamation passe par les mêmes contrôles."},
