@@ -253,6 +253,7 @@ $("formConnexion").addEventListener("submit",function(e){
   e.preventDefault();
   if($("identifiant").value.trim().toLowerCase()==="demo"&&$("motdepasse").value==="demo"){
     $("motdepasse").value="";$("erreur").textContent="";
+    try{sessionStorage.setItem("fx_demo","1")}catch(x){}
     $("connexion").classList.add("cache");$("appli").classList.remove("cache");
     etat.origine=null;etat.preced=null;afficher("DIR");
   }else{$("motdepasse").value="";$("erreur").textContent="Identifiant ou mot de passe incorrect."}
@@ -262,6 +263,7 @@ document.addEventListener("click",function(){$("menuVue").classList.add("cache")
 $("menuVue").addEventListener("click",function(e){var v=e.target.getAttribute("data-vue");if(v==="SYSTEME"){window.location.href="systeme.html";return}if(v){$("menuVue").classList.add("cache");afficher(v)}});
 $("boutonActualiser").addEventListener("click",function(){afficher(etat.vue)});
 $("boutonSortie").addEventListener("click",function(){
+  try{sessionStorage.removeItem("fx_demo")}catch(x){}
   $("appli").classList.add("cache");$("connexion").classList.remove("cache");$("identifiant").value="";$("erreur").textContent="";etat.vue=null});
 $("contenu").addEventListener("click",function(e){
   var th=e.target.closest("th");
@@ -272,6 +274,8 @@ $("contenu").addEventListener("click",function(e){
   if(a==="plus"){etat.visibles+=20;afficher("ADV")}
   if(a==="reduire"){etat.visibles=10;afficher("ADV")}
 });
+/* retour depuis la page SYSTÈME : on reste connecté pendant la session */
+try{if(sessionStorage.getItem("fx_demo")==="1"){$("connexion").classList.add("cache");$("appli").classList.remove("cache");etat.origine=null;etat.preced=null;afficher("DIR")}}catch(x){}
 </script>
 </body>
 </html>
