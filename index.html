@@ -242,7 +242,7 @@ function afficher(vue){
   etat.preced=vue;
   var titre=vue==="GRAPH"?(etat.origine==="ADV"?"Évolution : vue ADV":"Évolution : vue direction"):TITRES[vue];
   $("boutonVue").textContent="Vue : "+vue+"  ▾";
-  $("menuVue").innerHTML=VUES.map(function(v){return '<button data-vue="'+v+'"'+(v===vue?' class="cur"':'')+'>'+v+'</button>'}).join("");
+  $("menuVue").innerHTML=VUES.map(function(v){return '<button data-vue="'+v+'"'+(v===vue?' class="cur"':'')+'>'+v+'</button>'}).join("")+'<button data-vue="SYSTEME">SYSTÈME</button>';
   var corps=(vue==="ADV")?vueAdv():(vue==="GRAPH")?vueGraph():vueChiffres(vue);
   $("contenu").innerHTML='<h2 class="titre">'+esc(titre)+'</h2><div class="sousTitre">Grade : Démonstration &nbsp;|&nbsp; Version '+esc(VERSION)+'</div>'+
     '<div class="demo">DÉMONSTRATION : toutes les données de cette page sont fictives (30 dossiers DEMO-001 à DEMO-030).</div>'+corps;
@@ -259,7 +259,7 @@ $("formConnexion").addEventListener("submit",function(e){
 });
 $("boutonVue").addEventListener("click",function(e){e.stopPropagation();$("menuVue").classList.toggle("cache")});
 document.addEventListener("click",function(){$("menuVue").classList.add("cache")});
-$("menuVue").addEventListener("click",function(e){var v=e.target.getAttribute("data-vue");if(v){$("menuVue").classList.add("cache");afficher(v)}});
+$("menuVue").addEventListener("click",function(e){var v=e.target.getAttribute("data-vue");if(v==="SYSTEME"){window.location.href="systeme.html";return}if(v){$("menuVue").classList.add("cache");afficher(v)}});
 $("boutonActualiser").addEventListener("click",function(){afficher(etat.vue)});
 $("boutonSortie").addEventListener("click",function(){
   $("appli").classList.add("cache");$("connexion").classList.remove("cache");$("identifiant").value="";$("erreur").textContent="";etat.vue=null});
