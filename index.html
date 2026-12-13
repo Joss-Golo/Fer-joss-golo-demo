@@ -374,7 +374,24 @@ function vueChiffres(vue){
     carte("Jetons entrée / sortie",nombre(i.jte)+" / "+nombre(i.jts)),
     carte("Brouillons modifiés",taux+"  ("+i.modifiees+" sur "+i.decisions+")")];
   if(vue==="DIR"){var t=i.total-i.ouverts;cartes.push(carte("Dossiers terminés",Math.round(t/i.total*100)+" %  ("+t+" sur "+i.total+")"))}
-  return '<div class="cartes">'+cartes.join("")+'</div><div class="deux">'+barres("Dossiers par catégorie",i.parCat,false)+barres("Dossiers par gravité",i.parGrav,true)+'</div>';
+  return '<div class="cartes">'+cartes.join("")+'</div><div class="deux">'+barres("Dossiers par catégorie",i.parCat,false)+barres("Dossiers par gravité",i.parGrav,true)+'</div>'+(vue==="DIR"?analyseDir():"");
+}
+function analyseDir(){
+  var i=indicateurs();var cat=i.parCat[0];
+  var urgCat={};DOSSIERS.forEach(function(x){if(x.ouvert&&x.urgent)urgCat[x.cat]=(urgCat[x.cat]||0)+1});
+  var fr=[];
+  fr.push("Le plus gros sujet : "+esc(cat[0])+" ("+cat[1]+" dossiers sur "+i.total+"), dont "+(urgCat[cat[0]]||0)+" urgents encore ouverts.");
+  fr.push(i.aValider+" brouillons attendent une validation humaine : l'IA prépare vite, mais rien ne part sans un conseiller.");
+  fr.push(i.delai===null?"Le délai de première réponse n'est pas mesurable : aucune réponse envoyée dans les données.":"Délai moyen de première réponse : "+nombre(i.delai,1)+" h.");
+  var pr=[];
+  pr.push("Traiter d'abord les "+i.urgents+" dossiers urgents ouverts.");
+  pr.push("Valider ou corriger les "+i.aValider+" brouillons en attente, en commençant par les urgents.");
+  pr.push(i.inconnus>0?"Identifier les "+i.inconnus+" dossiers dont le client est inconnu de la base.":"Aucun client inconnu : rien à rattacher.");
+  pr.push(i.decisions<30?"Attendre plus de décisions ("+i.decisions+" pour l'instant) avant de juger la qualité des brouillons de l'IA.":"Suivre le taux de brouillons modifiés ("+Math.round((i.taux||0)*100)+" %).");
+  pr.push("Garder un œil sur les jetons : une alerte prévient la direction au-dessus de 100 000 jetons par jour.");
+  function liste(a){return '<ol style="margin:6px 0 0 20px;font-size:14px;line-height:1.5">'+a.map(function(t){return '<li>'+t+'</li>'}).join("")+'</ol>'}
+  return '<div class="deux"><div class="panneau"><h3>Points de friction</h3>'+liste(fr)+'</div><div class="panneau"><h3>Préconisations</h3>'+liste(pr)+'</div></div>'+
+    '<div class="ln" style="font-size:12px;color:#7a8794">Lecture calculée sur les 30 dossiers fictifs de cette page. Données de démonstration.</div>';
 }
 function vueAdv(){
   var i=indicateurs();var liste=listeATraiter();
